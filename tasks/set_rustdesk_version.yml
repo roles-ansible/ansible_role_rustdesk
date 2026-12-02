@@ -18,14 +18,16 @@
 - name: Fail if versions are not identical
   ansible.builtin.fail:
     msg: |
-      Versios of rustdesk-server components mismatch.
-      {{ rustdesk__hbbr_executable_path }}: rustdesk__hbbr_active_version
-      {{ rustdesk__hbbs_executable_path }}: rustdesk__hbbs_active_version
-      You can Ignore it by running ansible again with
+      RustDesk server component versions differ.
+      {{ rustdesk__hbbr_executable_path }}: {{ rustdesk__hbbr_active_version.stdout }}
+      {{ rustdesk__hbbs_executable_path }}: {{ rustdesk__hbbs_active_version.stdout }}
+      To ignore this mismatch, run Ansible again with
       -e rustdesk__ignore_version_mismatch=true
   when:
-    - rustdesk__hbbr_active_version != rustdesk__hbbs_active_version
-    - rustdesk__ignore_version_mismatch | bool
+    - not (rustdesk__ignore_version_mismatch | bool)
+    - rustdesk__hbbr_active_version.rc | default(1) == 0
+    - rustdesk__hbbs_active_version.rc | default(1) == 0
+    - rustdesk__hbbr_active_version.stdout != rustdesk__hbbs_active_version.stdout
 
 - name: "Determine 'latest' version release"
   when: rustdesk__version == "latest"
